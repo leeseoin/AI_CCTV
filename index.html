@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Smart Safety Management Chatbot</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100vh;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: #1a1a1a;
+      border-right: 1px solid #2a2a2a;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow: hidden;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #00d9a3;
+      margin-bottom: 0.5rem;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #00d9a3, #00a87e);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #0f0f0f;
+    }
+
+    /* Conversations */
+    .conv-panel {
+      background: #222;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 180px;
+      max-height: 44vh;
+      overflow: hidden;
+    }
+
+    .conv-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .conv-panel-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #e0e0e0;
+    }
+
+    .conv-new-btn {
+      border: 1px solid #2a2a2a;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      border-radius: 10px;
+      padding: 0.45rem 0.6rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .conv-new-btn:hover {
+      border-color: #00d9a3;
+      box-shadow: 0 0 18px rgba(0, 217, 163, 0.12);
+    }
+
+    .conv-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .conv-list::-webkit-scrollbar { width: 8px; }
+    .conv-list::-webkit-scrollbar-track { background: #1a1a1a; }
+    .conv-list::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .conv-list::-webkit-scrollbar-thumb:hover { background: #444; }
+
+    .conv-item {
+      border: 1px solid #2a2a2a;
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      position: relative;
+    }
+
+    .conv-item:hover {
+      border-color: #00d9a3;
+      box-shadow: 0 0 18px rgba(0, 217, 163, 0.08);
+    }
+
+    .conv-item.active {
+      border-color: #00d9a3;
+      box-shadow: 0 0 18px rgba(0, 217, 163, 0.18);
+    }
+
+    .conv-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #e0e0e0;
+      line-height: 1.3;
+      padding-right: 36px;
+    }
+
+    .conv-sub {
+      font-size: 0.78rem;
+      color: #888;
+    }
+
+    .conv-del {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: 1px solid #2a2a2a;
+      background: #0f0f0f;
+      color: #bbb;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .conv-del:hover {
+      border-color: #ff6b6b;
+      color: #ff6b6b;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      background: #222;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      transition: all 0.3s ease;
+    }
+
+    .control-group:hover {
+      border-color: #00d9a3;
+      box-shadow: 0 0 20px rgba(0, 217, 163, 0.1);
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .control-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #e0e0e0;
+    }
+
+    .control-description {
+      font-size: 0.85rem;
+      color: #888;
+      line-height: 1.4;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: #333;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #444;
+    }
+
+    .toggle-switch.active {
+      background: #00d9a3;
+      border-color: #00d9a3;
+      box-shadow: 0 0 15px rgba(0, 217, 163, 0.4);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-switch.active::after { transform: translateX(22px); }
+
+    .stats {
+      margin-top: auto;
+      padding: 1.05rem;
+      background: #222;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+    }
+
+    .stat-row:not(:last-child) { border-bottom: 1px solid #2a2a2a; }
+
+    .stat-label { font-size: 0.85rem; color: #888; }
+    .stat-value { font-weight: 600; color: #00d9a3; }
+
+    /* Chat Area */
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #0f0f0f;
+    }
+
+    .chat-header {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .chat-header-left { display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .chat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .category-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .category-display {
+      display: flex;
+      align-items: center;
+    }
+
+    .category-badge {
+      padding: 0.4rem 0.8rem;
+      background: #222;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #00d9a3;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .category-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toggle-label {
+      font-size: 0.85rem;
+      color: #888;
+      font-weight: 500;
+    }
+
+    .chat-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e0e0e0;
+    }
+
+    .chat-subtitle {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .chat-session-badge {
+      border: 1px solid #2a2a2a;
+      background: #111;
+      color: #bbb;
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .messages-container::-webkit-scrollbar { width: 8px; }
+    .messages-container::-webkit-scrollbar-track { background: #1a1a1a; }
+    .messages-container::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .messages-container::-webkit-scrollbar-thumb:hover { background: #444; }
+
+    .message {
+      display: flex;
+      gap: 1rem;
+      animation: messageSlideIn 0.3s ease;
+    }
+
+    @keyframes messageSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user { flex-direction: row-reverse; }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .message.user .message-avatar { background: linear-gradient(135deg, #4a90e2, #357abd); }
+    .message.assistant .message-avatar { background: linear-gradient(135deg, #00d9a3, #00a87e); color: #0f0f0f; }
+
+    .message-content {
+      max-width: 70%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .message-bubble {
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    .message.user .message-bubble {
+      background: #2a2a3a;
+      border: 1px solid #3a3a4a;
+      color: #e0e0e0;
+    }
+
+    .message.assistant .message-bubble {
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      color: #e0e0e0;
+    }
+
+    .message-meta {
+      font-size: 0.8rem;
+      color: #666;
+      padding: 0.5rem 0.75rem;
+      display: none;
+    }
+
+    .message-timestamp {
+      font-size: 0.75rem;
+      color: #666;
+      padding: 0 0.5rem;
+    }
+
+    /* Loading Indicator */
+    .loading { display: flex; gap: 0.4rem; padding: 1rem 1.25rem; }
+    .loading-dot {
+      width: 8px; height: 8px; background: #00d9a3;
+      border-radius: 50%; animation: loadingPulse 1.4s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes loadingPulse {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Input Area */
+    .input-area {
+      background: #1a1a1a;
+      border-top: 1px solid #2a2a2a;
+      padding: 1.5rem 2rem;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .input-container {
+      flex: 1;
+      background: #222;
+      border: 2px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 0.75rem 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .input-container:focus-within {
+      border-color: #00d9a3;
+      box-shadow: 0 0 20px rgba(0, 217, 163, 0.15);
+    }
+
+    #input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      font-family: inherit;
+      resize: none;
+      max-height: 120px;
+      min-height: 24px;
+    }
+
+    #input::placeholder { color: #666; }
+
+    .send-button {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #00d9a3, #00a87e);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .send-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 217, 163, 0.3);
+    }
+
+    .send-button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .send-button svg { width: 20px; height: 20px; color: #0f0f0f; }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .message-content { max-width: 85%; }
+      .messages-container { padding: 1rem; }
+      .input-area { padding: 1rem; }
+      .chat-header { padding: 1rem; }
+      .chat-session-badge { max-width: 70%; }
+    }
+
+    /* Mobile Menu Toggle */
+    .mobile-menu-toggle {
+      display: none;
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #00d9a3, #00a87e);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 217, 163, 0.4);
+      z-index: 100;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-toggle { display: flex; align-items: center; justify-content: center; }
+      .sidebar.mobile-open {
+        display: flex;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        z-index: 99;
+        animation: slideInLeft 0.3s ease;
+      }
+      @keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #666;
+      gap: 1rem;
+    }
+
+    .empty-state-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #00d9a3, #00a87e);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      opacity: 0.3;
+    }
+
+    .empty-state-text { font-size: 1.1rem; font-weight: 500; }
+
+    /* 카테고리 플로팅 버튼 */
+    .category-float-btn {
+      position: fixed;
+      bottom: 100px;
+      right: 2rem;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #00d9a3, #00a87e);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0, 217, 163, 0.4);
+      z-index: 50;
+      transition: all 0.3s ease;
+      color: #0f0f0f;
+    }
+
+    .category-float-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 217, 163, 0.5);
+    }
+
+    /* 카테고리 모달 */
+    .category-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+    }
+
+    .category-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+    }
+
+    .category-modal-content {
+      position: relative;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 1001;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .category-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .category-modal-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #e0e0e0;
+    }
+
+    .category-modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #888;
+      font-size: 1.5rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .category-modal-close:hover {
+      background: #2a2a2a;
+      color: #e0e0e0;
+    }
+
+    .category-list {
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .category-item {
+      padding: 1rem;
+      background: #222;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+    }
+
+    .category-item:hover {
+      border-color: #00d9a3;
+      background: #252525;
+      box-shadow: 0 0 18px rgba(0, 217, 163, 0.1);
+    }
+
+    .category-loading {
+      padding: 2rem;
+      text-align: center;
+      color: #888;
+    }
+
+    /* 모바일 반응형 */
+    @media (max-width: 768px) {
+      .category-float-btn {
+        bottom: 80px;
+        right: 1rem;
+        width: 48px;
+        height: 48px;
+      }
+
+      .chat-header-right {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.75rem;
+      }
+
+      .category-controls {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="logo">
+          <div class="logo-icon">AI</div>
+          <span>F L E X W I L L</span>
+        </div>
+      </div>
+
+      <div class="conv-panel">
+        <div class="conv-panel-header">
+          <div class="conv-panel-title">대화 목록</div>
+          <button class="conv-new-btn" id="newChatBtn">+ 새 대화</button>
+        </div>
+        <ul class="conv-list" id="convList"></ul>
+      </div>
+
+      <div class="controls">
+        <div class="control-group">
+          <div class="control-header">
+            <div class="control-label">라우팅 정보 표시</div>
+            <div class="toggle-switch" id="showMetaToggle"></div>
+          </div>
+          <div class="control-description">응답에 메타데이터 및 라우팅 정보 표시</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <div class="control-label">타자 효과</div>
+            <div class="toggle-switch active" id="typewriterToggle"></div>
+          </div>
+          <div class="control-description">텍스트를 한 글자씩 애니메이션으로 표시</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-row">
+          <span class="stat-label">메시지</span>
+          <span class="stat-value" id="messageCount">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">상태</span>
+          <span class="stat-value" id="statusValue">준비됨</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-title">AI 안전관리 서비스</div>
+          <div class="chat-subtitle">RAG 기반 작업현장 안전관리 챗봇 도우미</div>
+        </div>
+        <div class="chat-header-right">
+          <div class="category-controls">
+            <div class="category-display" id="categoryDisplay">
+              <span class="category-badge" id="categoryBadge">미지정</span>
+            </div>
+            <div class="category-toggle-wrapper">
+              <label class="toggle-label">카테고리 지정</label>
+              <div class="toggle-switch category-mode-toggle" id="categoryModeToggle"></div>
+            </div>
+          </div>
+          <div class="chat-session-badge" id="activeChatBadge">새 대화</div>
+        </div>
+      </div>
+
+      <div class="messages-container" id="messagesContainer">
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <div class="empty-state-text">대화를 시작하세요</div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div class="input-container">
+            <textarea
+              id="input"
+              placeholder="메시지를 입력하고 Enter를 눌러 전송하세요. (Shift+Enter는 줄바꿈)"
+              rows="1"
+            ></textarea>
+          </div>
+          <button class="send-button" id="sendBtn" aria-label="send">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 카테고리 선택 플로팅 버튼 -->
+    <button class="category-float-btn" id="categoryFloatBtn" aria-label="카테고리 선택" title="카테고리 선택">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+      </svg>
+    </button>
+  </div>
+
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="menu">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <!-- 카테고리 선택 모달 -->
+  <div class="category-modal" id="categoryModal">
+    <div class="category-modal-overlay" id="categoryModalOverlay"></div>
+    <div class="category-modal-content">
+      <div class="category-modal-header">
+        <h3>카테고리 선택</h3>
+        <button class="category-modal-close" id="categoryModalClose" aria-label="닫기">×</button>
+      </div>
+      <div class="category-list" id="categoryList">
+        <div class="category-loading">카테고리 로딩 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // FastAPI 엔드포인트
+    const API_BASE_URL = "https://blockai.kr/chatbot/api";
+    const API_STREAM_URL = `${API_BASE_URL}/answer_stream`;
+    const API_CATEGORIES_URL = `${API_BASE_URL}/categories`;
+    const API_CATEGORY_TEMPLATE_URL = (category) => 
+      `${API_BASE_URL}/categories/${encodeURIComponent(category)}/template_id`;
+
+    // sessionStorage keys
+    const SS_SESSIONS_KEY = "chat_sessions_v1";
+    const SS_ACTIVE_KEY = "active_chat_id_v1";
+
+    // DOM 요소
+    const messagesContainer = document.getElementById("messagesContainer");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const showMetaToggle = document.getElementById("showMetaToggle");
+    const typewriterToggle = document.getElementById("typewriterToggle");
+    const messageCountEl = document.getElementById("messageCount");
+    const statusValueEl = document.getElementById("statusValue");
+    const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    const convListEl = document.getElementById("convList");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const activeChatBadge = document.getElementById("activeChatBadge");
+
+    // 카테고리 관련 DOM 요소
+    const categoryBadge = document.getElementById("categoryBadge");
+    const categoryModeToggle = document.getElementById("categoryModeToggle");
+    const categoryFloatBtn = document.getElementById("categoryFloatBtn");
+    const categoryModal = document.getElementById("categoryModal");
+    const categoryModalClose = document.getElementById("categoryModalClose");
+    const categoryModalOverlay = document.getElementById("categoryModalOverlay");
+    const categoryList = document.getElementById("categoryList");
+
+    // 상태
+    let showMeta = false;
+    let typewriterEnabled = true;
+
+    // 카테고리 관련 상태
+    let currentCategory = null;           // 현재 대화의 카테고리 (null = 미지정)
+    let categoryMode = 'free';            // 'free' = 자유 대화, 'fixed' = 카테고리 지정
+    let availableCategories = [];         // API에서 가져온 카테고리 목록
+    let categoryTemplateMap = {};        // 카테고리명 → template_id 매핑
+
+    // Mock 데이터 (templates.meta.json 기반)
+    const MOCK_CATEGORIES = [
+      "일일 안전점검",
+      "위험성 평가",
+      "사고/비상 대응",
+      "법규/서류",
+      "장비/보호구관리",
+      "일반대화/확인",
+      "기타",
+      "일반/기타"
+    ];
+
+    // 카테고리명 → template_id 매핑 (templates.meta.json 기반)
+    const MOCK_CATEGORY_TEMPLATE_MAP = {
+      "일일 안전점검": "DAILY_SAFETY_CHECK",
+      "위험성 평가": "RISK_ASSESSMENT",
+      "사고/비상 대응": "INCIDENT_EMERGENCY_RESPONSE",
+      "법규/서류": "REGULATIONS_AND_DOCUMENTS",
+      "장비/보호구관리": "EQUIPMENT_AND_PPE_MANAGEMENT",
+      "일반대화/확인": "GENERAL_CONVERSATION",
+      "기타": "ETC",
+      "일반/기타": "general_fallback"
+    };
+
+    // ---------- Storage helpers ----------
+    function loadSessions() {
+      try {
+        const raw = sessionStorage.getItem(SS_SESSIONS_KEY);
+        const sessions = raw ? JSON.parse(raw) : [];
+        return Array.isArray(sessions) ? sessions : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions(sessions) {
+      sessionStorage.setItem(SS_SESSIONS_KEY, JSON.stringify(sessions));
+    }
+
+    // 세션에 카테고리 정보 저장
+    function saveCategoryToSession() {
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+      const s = activeId ? getSessionById(sessions, activeId) : null;
+      if (!s) return;
+      
+      s.category = currentCategory;
+      s.categoryMode = categoryMode;
+      s.updatedAt = nowTs();
+      
+      upsertSession(sessions, s);
+      saveSessions(sessions);
+    }
+
+    // 세션에서 카테고리 정보 복원
+    function loadCategoryFromSession() {
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+      const s = activeId ? getSessionById(sessions, activeId) : null;
+      
+      if (s && s.category !== undefined) {
+        currentCategory = s.category;
+        categoryMode = s.categoryMode || 'free';
+      } else {
+        currentCategory = null;
+        categoryMode = 'free';
+      }
+      
+      updateCategoryDisplay();
+      updateCategoryToggle();
+    }
+
+    function getActiveChatId() {
+      return sessionStorage.getItem(SS_ACTIVE_KEY);
+    }
+
+    function setActiveChatId(id) {
+      sessionStorage.setItem(SS_ACTIVE_KEY, id);
+    }
+
+    function genId() {
+      return "c_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+    }
+
+    function nowTs() {
+      return Date.now();
+    }
+
+    function pickTitleFromText(text) {
+      const t = (text || "").trim().replace(/\s+/g, " ");
+      if (!t) return "새 대화";
+      return t.length > 18 ? t.slice(0, 18) + "…" : t;
+    }
+
+    function getSessionById(sessions, id) {
+      return sessions.find(s => s.id === id) || null;
+    }
+
+    function upsertSession(sessions, session) {
+      const idx = sessions.findIndex(s => s.id === session.id);
+      if (idx >= 0) sessions[idx] = session;
+      else sessions.unshift(session);
+      // 최신 updatedAt 기준 정렬
+      sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return sessions;
+    }
+
+    function deleteSessionById(sessions, id) {
+      return sessions.filter(s => s.id !== id);
+    }
+
+    // ---------- Conversation logic ----------
+    function ensureInitialConversation() {
+      const sessions = loadSessions();
+      let activeId = getActiveChatId();
+      let active = activeId ? getSessionById(sessions, activeId) : null;
+
+      if (!active) {
+        const s = {
+          id: genId(),
+          title: "새 대화",
+          createdAt: nowTs(),
+          updatedAt: nowTs(),
+          messages: [],
+          category: null,
+          categoryMode: 'free'
+        };
+        upsertSession(sessions, s);
+        saveSessions(sessions);
+        setActiveChatId(s.id);
+        active = s;
+      }
+
+      renderConversationList();
+      renderConversation(active.id);
+      loadCategoryFromSession();  // 카테고리 정보 복원
+    }
+
+    function createConversation(initialTitle = "새 대화") {
+      const sessions = loadSessions();
+      const s = {
+        id: genId(),
+        title: initialTitle,
+        createdAt: nowTs(),
+        updatedAt: nowTs(),
+        messages: [],
+        category: null,
+        categoryMode: 'free'
+      };
+      upsertSession(sessions, s);
+      saveSessions(sessions);
+      setActiveChatId(s.id);
+      renderConversationList();
+      renderConversation(s.id);
+      loadCategoryFromSession();  // 카테고리 정보 초기화
+      return s.id;
+    }
+
+    function selectConversation(id) {
+      setActiveChatId(id);
+      renderConversationList();
+      renderConversation(id);
+      loadCategoryFromSession();  // 카테고리 정보 복원
+    }
+
+    function renderConversationList() {
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+
+      convListEl.innerHTML = "";
+
+      if (sessions.length === 0) {
+        const li = document.createElement("li");
+        li.className = "conv-item";
+        li.innerHTML = '<div class="conv-title">대화가 없습니다</div><div class="conv-sub">+ 새 대화를 눌러 시작하세요</div>';
+        li.style.cursor = "default";
+        convListEl.appendChild(li);
+        return;
+      }
+
+      sessions.forEach((s) => {
+        const li = document.createElement("li");
+        li.className = "conv-item" + (s.id === activeId ? " active" : "");
+        li.dataset.id = s.id;
+
+        const title = (s.title || "새 대화").trim() || "새 대화";
+        const msgCount = Array.isArray(s.messages) ? s.messages.length : 0;
+
+        const updated = new Date(s.updatedAt || s.createdAt || Date.now());
+        const sub = `${updated.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })} · ${msgCount}개`;
+
+        li.innerHTML = `
+          <div class="conv-title"></div>
+          <div class="conv-sub"></div>
+          <button class="conv-del" title="삭제" aria-label="delete">×</button>
+        `;
+        li.querySelector(".conv-title").textContent = title;
+        li.querySelector(".conv-sub").textContent = sub;
+
+        // click -> select
+        li.addEventListener("click", (e) => {
+          // 삭제 버튼 클릭은 select 방지
+          if (e.target && e.target.classList.contains("conv-del")) return;
+          selectConversation(s.id);
+        });
+
+        // delete
+        li.querySelector(".conv-del").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const ok = confirm("이 대화를 삭제할까요? (브라우저를 닫으면 어차피 사라집니다)");
+          if (!ok) return;
+
+          let sessions2 = loadSessions();
+          sessions2 = deleteSessionById(sessions2, s.id);
+          saveSessions(sessions2);
+
+          const activeNow = getActiveChatId();
+          if (activeNow === s.id) {
+            // 남아있는 첫 세션으로 이동하거나 새로 생성
+            if (sessions2.length > 0) {
+              setActiveChatId(sessions2[0].id);
+            } else {
+              sessionStorage.removeItem(SS_ACTIVE_KEY);
+            }
+          }
+          ensureInitialConversation();
+        });
+
+        convListEl.appendChild(li);
+      });
+    }
+
+    function clearMessagesUI() {
+      messagesContainer.innerHTML = "";
+    }
+
+    function renderEmptyState() {
+      messagesContainer.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <div class="empty-state-text">대화를 시작하세요</div>
+        </div>
+      `;
+    }
+
+    function renderConversation(id) {
+      const sessions = loadSessions();
+      const s = getSessionById(sessions, id);
+      clearMessagesUI();
+
+      if (!s) {
+        renderEmptyState();
+        updateMessageCount(0);
+        activeChatBadge.textContent = "새 대화";
+        return;
+      }
+
+      activeChatBadge.textContent = (s.title || "새 대화").trim() || "새 대화";
+
+      const msgs = Array.isArray(s.messages) ? s.messages : [];
+      if (msgs.length === 0) {
+        renderEmptyState();
+        updateMessageCount(0);
+        return;
+      }
+
+      msgs.forEach((m) => {
+        const { bubbleEl, metaEl } = appendMessageUI(m.role, m.content);
+        // 저장된 과거 메시지는 메타 표시 안 함(원하면 확장 가능)
+        metaEl.style.display = "none";
+        // timestamp는 저장되어 있어도 UI에서는 현재 구조상 재표시하지 않음(단순화)
+      });
+
+      updateMessageCount(msgs.length);
+      scrollToBottom();
+    }
+
+    function appendToActiveConversation(role, content) {
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+      const s = activeId ? getSessionById(sessions, activeId) : null;
+      if (!s) return;
+
+      if (!Array.isArray(s.messages)) s.messages = [];
+      s.messages.push({ role, content, ts: nowTs() });
+
+      // 첫 사용자 메시지로 제목 자동 지정
+      if ((s.title || "새 대화") === "새 대화" && role === "user" && s.messages.length === 1) {
+        s.title = pickTitleFromText(content);
+      }
+
+      s.updatedAt = nowTs();
+      upsertSession(sessions, s);
+      saveSessions(sessions);
+      renderConversationList();
+      activeChatBadge.textContent = (s.title || "새 대화").trim() || "새 대화";
+    }
+
+    function getActiveHistory(maxMessages = 16) {
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+      const s = activeId ? getSessionById(sessions, activeId) : null;
+      const msgs = s && Array.isArray(s.messages) ? s.messages : [];
+      const sliced = msgs.slice(Math.max(0, msgs.length - maxMessages));
+      return sliced.map(x => ({ role: x.role, content: x.content }));
+    }
+
+    // 새 대화 자동 생성: 문맥 불필요 시 분리해서 모델 부담 감소
+    function shouldAutoNewConversation(userText) {
+      const text = (userText || "").trim();
+      if (!text) return false;
+
+      // 사용자가 명시적으로 새 대화 요청
+      const reNew = /(새\s*대화|새로\s*시작|주제\s*바꿔|다른\s*질문|다른\s*건|새로\s*물어볼게)/;
+      if (reNew.test(text)) return true;
+
+      // 시간이 많이 지났으면 새 대화로 분리
+      const sessions = loadSessions();
+      const activeId = getActiveChatId();
+      const s = activeId ? getSessionById(sessions, activeId) : null;
+      const msgs = s && Array.isArray(s.messages) ? s.messages : [];
+      if (msgs.length === 0) return false;
+
+      const lastTs = msgs[msgs.length - 1].ts || s.updatedAt || s.createdAt || 0;
+      const gapMs = Date.now() - lastTs;
+
+      // 기본 15분
+      if (gapMs > 15 * 60 * 1000) return true;
+
+      return false;
+    }
+
+    // ---------- UI helpers ----------
+    function scrollToBottom() { messagesContainer.scrollTop = messagesContainer.scrollHeight; }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return now.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+    }
+
+    function updateMessageCount(countOverride) {
+      if (typeof countOverride === "number") {
+        messageCountEl.textContent = countOverride;
+        return;
+      }
+      const messageElements = messagesContainer.querySelectorAll(".message");
+      messageCountEl.textContent = messageElements.length;
+    }
+
+    function removeEmptyState() {
+      const emptyState = messagesContainer.querySelector(".empty-state");
+      if (emptyState) emptyState.remove();
+    }
+
+    // UI에만 메시지 추가(저장 X)
+    function appendMessageUI(role, content) {
+      removeEmptyState();
+
+      const msgEl = document.createElement("div");
+      msgEl.className = `message ${role}`;
+
+      const avatar = role === "user" ? "U" : "AI";
+      const timestamp = getCurrentTime();
+
+      const avatarEl = document.createElement("div");
+      avatarEl.className = "message-avatar";
+      avatarEl.textContent = avatar;
+
+      const contentEl = document.createElement("div");
+      contentEl.className = "message-content";
+
+      const bubbleEl = document.createElement("div");
+      bubbleEl.className = "message-bubble";
+      bubbleEl.textContent = content;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "message-meta";
+      metaEl.style.display = "none";
+
+      const timestampEl = document.createElement("div");
+      timestampEl.className = "message-timestamp";
+      timestampEl.textContent = timestamp;
+
+      contentEl.appendChild(bubbleEl);
+      contentEl.appendChild(metaEl);
+      contentEl.appendChild(timestampEl);
+
+      msgEl.appendChild(avatarEl);
+      msgEl.appendChild(contentEl);
+
+      messagesContainer.appendChild(msgEl);
+      scrollToBottom();
+      updateMessageCount();
+
+      return { msgEl, bubbleEl, metaEl };
+    }
+
+    // 시스템 메시지 표시 (카테고리 전환 등)
+    function appendSystemMessage(content) {
+      removeEmptyState();
+
+      const msgEl = document.createElement("div");
+      msgEl.className = "message system";
+      msgEl.style.opacity = "0.7";
+
+      const contentEl = document.createElement("div");
+      contentEl.className = "message-content";
+      contentEl.style.maxWidth = "100%";
+      contentEl.style.margin = "0 auto";
+
+      const bubbleEl = document.createElement("div");
+      bubbleEl.className = "message-bubble";
+      bubbleEl.style.background = "#1a1a1a";
+      bubbleEl.style.border = "1px solid #2a2a2a";
+      bubbleEl.style.color = "#888";
+      bubbleEl.style.fontSize = "0.85rem";
+      bubbleEl.style.textAlign = "center";
+      bubbleEl.textContent = `[시스템] ${content}`;
+
+      contentEl.appendChild(bubbleEl);
+      msgEl.appendChild(contentEl);
+
+      messagesContainer.appendChild(msgEl);
+      scrollToBottom();
+    }
+
+    function addLoadingIndicator() {
+      removeEmptyState();
+
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "message assistant";
+      loadingDiv.id = "loadingIndicator";
+
+      const avatarEl = document.createElement("div");
+      avatarEl.className = "message-avatar";
+      avatarEl.textContent = "AI";
+
+      const contentEl = document.createElement("div");
+      contentEl.className = "message-content";
+
+      const bubbleEl = document.createElement("div");
+      bubbleEl.className = "message-bubble";
+
+      const loadingEl = document.createElement("div");
+      loadingEl.className = "loading";
+      loadingEl.innerHTML = `
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      `;
+
+      bubbleEl.appendChild(loadingEl);
+      contentEl.appendChild(bubbleEl);
+      loadingDiv.appendChild(avatarEl);
+      loadingDiv.appendChild(contentEl);
+
+      messagesContainer.appendChild(loadingDiv);
+      scrollToBottom();
+
+      return loadingDiv;
+    }
+
+    function removeLoadingIndicator() {
+      const loading = document.getElementById("loadingIndicator");
+      if (loading) loading.remove();
+    }
+
+    function setStatus(text) { statusValueEl.textContent = text; }
+
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    // 타자 효과: pendingText를 한 글자씩 소비
+    function makeTypewriter(bubbleEl) {
+      let assistantText = "";
+      let pendingText = "";
+      let running = false;
+      let stop = false;
+
+      async function run() {
+        if (running) return;
+        running = true;
+
+        while (!stop) {
+          if (pendingText.length === 0) {
+            running = false;
+            return;
+          }
+
+          assistantText += pendingText[0];
+          pendingText = pendingText.slice(1);
+          bubbleEl.textContent = assistantText;
+          scrollToBottom();
+          await sleep(12);
+        }
+      }
+
+      return {
+        push(delta) {
+          if (!delta) return;
+          if (!typewriterEnabled) {
+            assistantText += delta;
+            bubbleEl.textContent = assistantText;
+            scrollToBottom();
+            return;
+          }
+          pendingText += delta;
+          run();
+        },
+        finalize() {
+          if (pendingText.length > 0) {
+            assistantText += pendingText;
+            pendingText = "";
+            bubbleEl.textContent = assistantText;
+            scrollToBottom();
+          }
+          return assistantText;
+        },
+        cancel() { stop = true; },
+        getText() { return assistantText; },
+      };
+    }
+
+    // ---------- Toggles ----------
+    showMetaToggle.addEventListener("click", () => {
+      showMeta = !showMeta;
+      showMetaToggle.classList.toggle("active");
+    });
+
+    typewriterToggle.addEventListener("click", () => {
+      typewriterEnabled = !typewriterEnabled;
+      typewriterToggle.classList.toggle("active");
+    });
+
+    // 모바일 메뉴
+    mobileMenuToggle.addEventListener("click", () => {
+      sidebar.classList.toggle("mobile-open");
+    });
+
+    // 텍스트 영역 자동 크기 조정
+    inputEl.addEventListener("input", function() {
+      this.style.height = "auto";
+      this.style.height = Math.min(this.scrollHeight, 120) + "px";
+    });
+
+    // 새 대화 버튼
+    newChatBtn.addEventListener("click", () => {
+      createConversation("새 대화");
+      inputEl.focus();
+    });
+
+    // ---------- Send ----------
+    async function sendMessage() {
+      const content = inputEl.value.trim();
+      if (!content) return;
+
+      // 카테고리 전환 패턴 감지 시 LLM 호출 없이 시스템 메시지만 표시
+      const categoryTransitionMatch = content.match(/카테고리\s+(.+?)\s*로\s*전환/);
+      if (categoryTransitionMatch) {
+        const transitionCategory = categoryTransitionMatch[1].trim();
+        
+        // 사용자 메시지 UI + 저장
+        appendMessageUI("user", content);
+        appendToActiveConversation("user", content);
+        
+        // 카테고리 상태 업데이트
+        currentCategory = transitionCategory;
+        categoryMode = 'fixed';
+        saveCategoryToSession();  // 세션에 카테고리 저장
+        updateCategoryDisplay();
+        updateCategoryToggle();
+        
+        // 시스템 메시지 표시 (LLM 호출 없이)
+        setTimeout(() => {
+          appendSystemMessage(`카테고리가 ${transitionCategory}로 전환되었습니다. 질문해주세요.`);
+        }, 300);
+        
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+        inputEl.focus();
+        return;  // LLM 호출하지 않고 종료
+      }
+
+      // 자동 새 대화 분기
+      if (shouldAutoNewConversation(content)) {
+        createConversation("새 대화");
+      }
+
+      // 사용자 메시지 UI + 저장
+      appendMessageUI("user", content);
+      appendToActiveConversation("user", content);
+
+      inputEl.value = "";
+      inputEl.style.height = "auto";
+      inputEl.focus();
+
+      // 어시스턴트 메시지 자리 생성
+      const { bubbleEl, metaEl } = appendMessageUI("assistant", "");
+      const tw = makeTypewriter(bubbleEl);
+
+      // 로딩 표시
+      setStatus("라우팅 및 응답 준비 중");
+      sendBtn.disabled = true;
+      inputEl.disabled = true;
+      addLoadingIndicator();
+
+      let meta = null;
+      let doneInfo = null;
+
+      try {
+        // 최근 N개 히스토리 동봉(현재 user 메시지 포함되어 있으므로, 직전까지만 보내는 것을 권장)
+        const history = getActiveHistory(16).slice(0, -1);
+
+        // 카테고리 지정 모드일 때 template_id 추가 (Mock)
+        let templateId = null;
+        if (categoryMode === 'fixed' && currentCategory) {
+          templateId = await getTemplateIdByCategory(currentCategory);
+        }
+
+        const requestBody = {
+          user_message: content,
+          history: history,
+          temperature: 0.2,
+          max_tokens: 512,
+        };
+
+        if (templateId) {
+          requestBody.template_id = templateId;
+        }
+
+        const res = await fetch(API_STREAM_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody),
+        });
+
+        if (!res.ok || !res.body) {
+          const errText = await res.text();
+          removeLoadingIndicator();
+          bubbleEl.textContent = "에러: " + errText;
+          // 저장
+          appendToActiveConversation("assistant", "에러: " + errText);
+          return;
+        }
+
+        removeLoadingIndicator();
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+
+          // SSE 이벤트는 \n\n 로 구분
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            if (!part.startsWith("data:")) continue;
+            const dataStr = part.slice(5).trim();
+
+            if (dataStr === "[DONE]") continue;
+
+            let obj;
+            try { obj = JSON.parse(dataStr); } catch { continue; }
+
+            if (obj.type === "meta") {
+              meta = obj;
+              setStatus("응답 생성 중");
+              continue;
+            }
+
+            if (obj.type === "delta") {
+              tw.push(obj.content);
+              continue;
+            }
+
+            if (obj.type === "done") {
+              doneInfo = obj;
+              continue;
+            }
+          }
+        }
+
+        const finalText = tw.finalize();
+        if (finalText.trim()) {
+          appendToActiveConversation("assistant", finalText);
+        } else {
+          bubbleEl.textContent = "(빈 응답)";
+          appendToActiveConversation("assistant", "(빈 응답)");
+        }
+
+        // 라우팅 메타 표시
+        if (showMeta) {
+          const tId = meta?.template_id ?? "";
+          const cat = meta?.category ?? "";
+          const score = typeof meta?.best_score === "number" ? meta.best_score.toFixed(3) : "";
+          const routeMode = meta?.route_mode ?? "";
+          const reason = meta?.reason ?? "";
+
+          const routeMs = typeof meta?.route_ms === "number" ? Math.round(meta.route_ms) : null;
+          const genMs = typeof doneInfo?.gen_ms === "number" ? Math.round(doneInfo.gen_ms) : null;
+
+          const top = Array.isArray(meta?.top_k) ? meta.top_k.slice(0, 3) : [];
+          const topText = top.map((x) => `${typeof x.score === "number" ? x.score.toFixed(3) : x.score} ${x.template_id}`).join(" / ");
+
+          let metaText = `mode=${routeMode} | reason=${reason} | template=${tId} | category=${cat} | score=${score}`;
+          if (routeMs !== null) metaText += ` | route=${routeMs}ms`;
+          if (genMs !== null) metaText += ` | gen=${genMs}ms`;
+          if (topText) metaText += ` | top: ${topText}`;
+
+          metaEl.textContent = metaText;
+          metaEl.style.display = "block";
+        } else {
+          metaEl.style.display = "none";
+        }
+      } catch (err) {
+        console.error(err);
+        removeLoadingIndicator();
+        tw.cancel();
+        const msg = "요청 중 에러 발생: " + err;
+        bubbleEl.textContent = msg;
+        appendToActiveConversation("assistant", msg);
+      } finally {
+        sendBtn.disabled = false;
+        inputEl.disabled = false;
+        setStatus("준비됨");
+        renderConversationList();
+      }
+    }
+
+    // 이벤트 리스너
+    sendBtn.addEventListener("click", sendMessage);
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // ---------- 카테고리 관련 함수 (실제 API 연동) ----------
+    
+    // 카테고리 목록 로드 (실제 API 호출)
+    async function loadCategories() {
+      try {
+        const res = await fetch(API_CATEGORIES_URL);
+        if (!res.ok) {
+          throw new Error(`카테고리 목록 로드 실패: ${res.status}`);
+        }
+        const data = await res.json();
+        availableCategories = data.categories || [];
+        
+        // 카테고리명 → template_id 매핑 생성 (각 카테고리마다 API 호출)
+        categoryTemplateMap = {};
+        for (const category of availableCategories) {
+          try {
+            const templateRes = await fetch(API_CATEGORY_TEMPLATE_URL(category));
+            if (templateRes.ok) {
+              const templateData = await templateRes.json();
+              categoryTemplateMap[category] = templateData.template_id;
+            }
+          } catch (err) {
+            console.warn(`카테고리 "${category}"의 template_id 조회 실패:`, err);
+          }
+        }
+        
+        return availableCategories;
+      } catch (err) {
+        console.error('카테고리 로드 에러:', err);
+        // 에러 발생 시 Mock 데이터로 폴백
+        availableCategories = [...MOCK_CATEGORIES];
+        categoryTemplateMap = { ...MOCK_CATEGORY_TEMPLATE_MAP };
+        return availableCategories;
+      }
+    }
+
+    // 카테고리명으로 template_id 가져오기 (실제 API 호출)
+    async function getTemplateIdByCategory(categoryName) {
+      // 먼저 캐시된 매핑 확인
+      if (categoryTemplateMap[categoryName]) {
+        return categoryTemplateMap[categoryName];
+      }
+      
+      // 캐시에 없으면 API 호출
+      try {
+        const res = await fetch(API_CATEGORY_TEMPLATE_URL(categoryName));
+        if (!res.ok) {
+          throw new Error(`템플릿 ID 조회 실패: ${res.status}`);
+        }
+        const data = await res.json();
+        // 캐시에 저장
+        categoryTemplateMap[categoryName] = data.template_id;
+        return data.template_id;
+      } catch (err) {
+        console.error('템플릿 ID 조회 에러:', err);
+        return null;
+      }
+    }
+
+    // 모달 열기
+    function openCategoryModal() {
+      if (!categoryModal) return;
+      
+      // 카테고리 목록이 비어있으면 로드
+      if (availableCategories.length === 0) {
+        loadCategories().then(() => {
+          renderCategoryList();
+          categoryModal.classList.add("active");
+        });
+      } else {
+        renderCategoryList();
+        categoryModal.classList.add("active");
+      }
+    }
+
+    // 모달 닫기
+    function closeCategoryModal() {
+      if (categoryModal) categoryModal.classList.remove("active");
+    }
+
+    // 카테고리 목록 렌더링
+    function renderCategoryList() {
+      if (!categoryList) return;
+      
+      if (availableCategories.length === 0) {
+        categoryList.innerHTML = '<div class="category-loading">카테고리를 불러올 수 없습니다.</div>';
+        return;
+      }
+      
+      categoryList.innerHTML = availableCategories.map(cat => `
+        <div class="category-item" data-category="${cat}">
+          ${cat}
+        </div>
+      `).join("");
+      
+      // 각 카테고리 항목에 클릭 이벤트 추가
+      categoryList.querySelectorAll(".category-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const categoryName = item.dataset.category;
+          selectCategory(categoryName);
+        });
+      });
+    }
+
+    // 카테고리 선택 처리 (자동 전송)
+    async function selectCategory(categoryName) {
+      // 1. 상태 업데이트
+      currentCategory = categoryName;
+      categoryMode = 'fixed';
+      
+      // 2. 세션에 카테고리 저장
+      saveCategoryToSession();
+      
+      // 3. 상단 카테고리 표시 업데이트
+      updateCategoryDisplay();
+      
+      // 4. 토글 상태 업데이트
+      updateCategoryToggle();
+      
+      // 5. 모달 닫기
+      closeCategoryModal();
+      
+      // 6. 사용자 메시지로 표시 (입력창에 입력된 것처럼)
+      const transitionMessage = `카테고리 ${categoryName}로 전환`;
+      appendMessageUI("user", transitionMessage);
+      appendToActiveConversation("user", transitionMessage);
+      
+      // 7. 시스템 메시지 자동 표시 (LLM 호출 없이)
+      setTimeout(() => {
+        appendSystemMessage(`카테고리가 ${categoryName}로 전환되었습니다. 질문해주세요.`);
+      }, 300);
+      
+      // 8. 콘솔에 선택된 카테고리와 template_id 출력 (디버깅용)
+      const templateId = await getTemplateIdByCategory(categoryName);
+      console.log(`[카테고리 선택] ${categoryName} → template_id: ${templateId}`);
+    }
+
+    // 카테고리 표시 업데이트
+    function updateCategoryDisplay() {
+      if (categoryBadge) {
+        categoryBadge.textContent = currentCategory || "미지정";
+      }
+    }
+
+    // 토글 상태 업데이트
+    function updateCategoryToggle() {
+      if (categoryModeToggle) {
+        if (categoryMode === 'fixed') {
+          categoryModeToggle.classList.add("active");
+        } else {
+          categoryModeToggle.classList.remove("active");
+        }
+      }
+    }
+
+    // 토글 전환 처리
+    function toggleCategoryMode() {
+      if (categoryMode === 'fixed') {
+        // 카테고리 지정 → 자유 대화
+        categoryMode = 'free';
+        currentCategory = null;  // 카테고리 지정 해제 시 미지정으로 변경
+        updateCategoryDisplay();  // 상단 배지도 "미지정"으로 업데이트
+        updateCategoryToggle();
+      } else {
+        // 자유 대화 → 카테고리 지정 (모달 열기)
+        openCategoryModal();
+      }
+    }
+
+    // 카테고리 기능 초기화
+    function initCategoryFeatures() {
+      if (categoryFloatBtn) {
+        categoryFloatBtn.addEventListener("click", openCategoryModal);
+      }
+      
+      if (categoryModalClose) {
+        categoryModalClose.addEventListener("click", closeCategoryModal);
+      }
+      
+      if (categoryModalOverlay) {
+        categoryModalOverlay.addEventListener("click", closeCategoryModal);
+      }
+      
+      if (categoryModeToggle) {
+        categoryModeToggle.addEventListener("click", toggleCategoryMode);
+      }
+      
+      // ESC 키로 모달 닫기
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeCategoryModal();
+        }
+      });
+      
+      // 초기 카테고리 로드
+      loadCategories();
+      
+      // 초기 카테고리 표시
+      updateCategoryDisplay();
+      updateCategoryToggle();
+    }
+
+    // 초기화
+    ensureInitialConversation();
+    initCategoryFeatures();
+  </script>
+</body>
+</html>
+
